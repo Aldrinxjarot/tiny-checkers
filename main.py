@@ -13,8 +13,9 @@ def Q(p,o):
  raise SystemExit
 NM=[chr(97+2*(i&3)+((i>>2)&1))+str((i>>2)+1)for i in range(32)]
 AV=[0,2,4,7,11,16,22,0]
-TT={};nd=0;BD=30000;KV=175
+TT={};KL={};nd=0;BD=60000;KV=175
 class X(Exception):pass
+def D(p,s,k):return(0,1,2,3)if k&p else((0,1)if s==0 else(2,3))
 def st(x,d):
  if d==0:return((x&0xE0E0E0E)<<3|(x&0xF0F0F0F0)<<4)&0xFFFFFFFF
  if d==1:return((x&0xF0F0F0F)<<4|(x&0x70707070)<<5)&0xFFFFFFFF
@@ -32,8 +33,7 @@ def mv(b,w,k,s,f,t,c):
  return b,w,k
 def J(b,w,k,p,s,pth,hv,out):
  o=b|w;f=w if s==0 else b;kg=k&p
- ds=(0,1,2,3)if kg else((0,1)if s==0 else(2,3))
- for d in ds:
+ for d in D(p,s,k):
   m=st(p,d)
   if m&f:
    l=st(m,d)
@@ -50,8 +50,8 @@ def gen(b,w,k,s,wq,wp):
  if caps or not wq:return caps,[]
  qui=[];o=b|w;x=own
  while x:
-  l=x&-x;x^=l;ds=(0,1,2,3)if k&l else((0,1)if s==0 else(2,3))
-  for d in ds:
+  l=x&-x;x^=l
+  for d in D(l,s,k):
    t=st(l,d)&~o
    if t:
     nb,nw,nk=mv(b,w,k,s,l,t,0)
@@ -66,14 +66,10 @@ def ev(b,w,k):
  x=wm
  while x:
   l=x&-x;x^=l;i=l.bit_length()-1;r=i>>2;s-=AV[7-r]+(3 if r==7 else 0)+(4 if 12<=i<20 else 0)
- x=bk
- while x:
-  l=x&-x;x^=l;i=l.bit_length()-1
-  if 12<=i<20:s+=6
- x=wk
- while x:
-  l=x&-x;x^=l;i=l.bit_length()-1
-  if 12<=i<20:s-=6
+ for x,g in((bk,6),(wk,-6)):
+  while x:
+   l=x&-x;x^=l
+   if 12<=l.bit_length()-1<20:s+=g
  return s+mat*(24-b.bit_count()-w.bit_count())//40
 def S(b,w,k,s,dp,a,be,ply,nc):
  global nd;nd+=1
@@ -92,13 +88,16 @@ def S(b,w,k,s,dp,a,be,ply,nc):
  elif dp<=0:return ev(b,w,k)if s==0 else-ev(b,w,k)
  else:ms=qui
  if not ms:return-99999+ply
- ms.sort(key=lambda m:m[3]+(9999 if(m[0],m[1],m[2])==bm else 0),reverse=True)
+ ks=KL.get(ply,())
+ ms.sort(key=lambda m:m[3]+(9999 if(m[0],m[1],m[2])==bm else 0)+(8000 if(m[0],m[1],m[2])in ks else 0),reverse=True)
  v=-999999;bk=0;a0=a
  for nb,nw,nk,h,cf,pt in ms:
   u=-S(nb,nw,nk,s^1,dp-1 if dp>0 else 0,-be,-a,ply+1,0 if cf else nc+1)
   if u>v:v=u;bk=(nb,nw,nk)
   if v>a:a=v
-  if a>=be:break
+  if a>=be:
+   if not cf and bk not in ks:KL[ply]=([bk]+list(ks))[:2]
+   break
  TT[key]=(dp,v,1 if v>=be else(2 if v<=a0 else 0),bk)
  if len(TT)>500000:TT.clear()
  return v
@@ -112,11 +111,11 @@ def pick(b,w,k,s,nc):
   try:
    v=-999999;bm=ch
    for m in ms:
-    u=-S(m[0],m[1],m[2],s^1,dp-1,-999999,999999,1,0 if m[4] else nc+1)
+    u=-S(m[0],m[1],m[2],s^1,dp-1,-999999,-v,1,0 if m[4] else nc+1)
     if u>v:v=u;bm=m
    ch=bm
   except X:break
-  if nd>6000:break
+  if nd>12000:break
  return "".join(NM[x.bit_length()-1]for x in ch[5])
 while 1:
  g=Q("/game",{})
