@@ -13,7 +13,7 @@ def Q(p,o):
  raise SystemExit
 NM=[chr(97+2*(i&3)+((i>>2)&1))+str((i>>2)+1)for i in range(32)]
 AV=[0,2,4,7,11,16,22,0]
-TT={};KL={};nd=0;BD=60000;KV=175
+TT={};KL={};nd=0;BD=45000;KV=175
 class X(Exception):pass
 def D(p,s,k):return(0,1,2,3)if k&p else((0,1)if s==0 else(2,3))
 def st(x,d):
@@ -118,7 +118,7 @@ def pick(b,w,k,s,nc):
     if u>v:v=u;bm=m
    ch=bm
   except X:break
-  if nd>12000:break
+  if nd>8000:break
  return "".join(NM[x.bit_length()-1]for x in ch[5])
 while 1:
  g=Q("/game",{})
